@@ -244,37 +244,43 @@
   </section>
 
   <script>
-    const KEY = "exhibition_registrations_v1";
+    const SCRIPT_URL = "PASTE_YOUR_WEB_APP_URL_HERE";
 
-    function getRegistrations() {
-      return JSON.parse(localStorage.getItem(KEY) || "[]");
-    }
-
-    function saveRegistrations(data) {
-      localStorage.setItem(KEY, JSON.stringify(data));
-    }
-
-    document.getElementById("reg-form").addEventListener("submit", (e) => {
+    document.getElementById("reg-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
 
       const record = {
         name: document.getElementById("student-name").value.trim(),
         level: document.getElementById("student-level").value,
-        dept: document.getElementById("student-dept").value.trim(),
+        department: document.getElementById("student-dept").value.trim(),
         year: document.getElementById("student-year").value,
-        nickname: document.getElementById("nickname").value.trim(),
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        nickname: document.getElementById("nickname").value.trim()
       };
 
-      const items = getRegistrations();
-      items.push(record);
-      saveRegistrations(items);
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(record)
+        });
 
-      e.target.reset();
-      const toast = document.getElementById("toast");
-      toast.textContent = `Welcome, ${record.name} (@${record.nickname})! You are registered.`;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 3000);
+        e.target.reset();
+        const toast = document.getElementById("toast");
+        toast.textContent = `Welcome, ${record.name} (@${record.nickname})! You are registered.`;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      } catch (err) {
+        const toast = document.getElementById("toast");
+        toast.textContent = "Could not submit registration. Please try again.";
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      } finally {
+        submitBtn.disabled = false;
+      }
     });
   </script>
 </body>
